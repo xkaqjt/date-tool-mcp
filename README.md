@@ -63,31 +63,38 @@ stdio 传输模式下服务端通过标准输入/输出与客户端通信，启�
   "mcpServers": {
     "date-tool-mcp": {
       "command": "python",
-      "args": ["D:/PythonProject/智能体/MCP协议、Skills技能/开源MCP/mcp_server_stdio.py"]
+      "args": ["<仓库路径>/mcp_server_stdio.py"]
     }
   }
 }
 ```
+
+> 将 `<仓库路径>` 替换为你克隆后该文件所在的目录（如 `D:/code/date-tool-mcp`）。stdio 模式下客户端会在自身工作目录启动进程，建议填绝对路径，避免因工作目录不同找不到文件。
 
 > 注意：`chatmcp.yaml` 中的 `args` 写的是 `server.py`，与本项目实际文件名 `mcp_server_stdio.py` 不一致，接入时请改为实际路径。
 
 **LangChain 客户端（langchain-mcp-adapters）**
 
 ```python
+import os
 from langchain_mcp_adapters.client import MultiServerMCPClient
+
+server_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "mcp_server_stdio.py")
 
 client = MultiServerMCPClient(
     {
         "date-tool-mcp": {
             "transport": "stdio",
             "command": "python",
-            "args": ["D:/PythonProject/智能体/MCP协议、Skills技能/开源MCP/mcp_server_stdio.py"],
+            "args": [server_path],
         }
     }
 )
 
 tools = await client.get_tools()   # 自动转为 LangChain Tool
 ```
+
+> 用 `__file__` 拼接路径，克隆到任何目录都能直接运行，无需修改路径。
 
 ## 传输方式说明
 
